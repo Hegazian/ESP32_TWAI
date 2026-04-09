@@ -1,0 +1,2 @@
+source D:/TWAI/build/bootloader/gdbinit/symbols
+source D:/TWAI/build/bootloader/gdbinit/connect

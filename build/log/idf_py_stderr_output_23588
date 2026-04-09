@@ -1,0 +1,2 @@
+Command: ninja all
+ninja: error: 'D:/TWAI/main/demo.dbc', needed by 'D:/TWAI/main/demo.c', missing and no known rule to make it
