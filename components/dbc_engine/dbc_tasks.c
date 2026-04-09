@@ -7,7 +7,13 @@
 // Generated DBC
 #include "demo.h"
 
+#include "esp_event.h"
+#include "dbc_events.h"
+
 static const char *TAG = "DBC_TASKS";
+
+// Define the event base strictly here
+ESP_EVENT_DEFINE_BASE(DBC_EVENT_BASE);
 
 static void Rx_Task(void *arg)
 {
@@ -22,14 +28,19 @@ static void Rx_Task(void *arg)
                 struct demo_engine_data_t engine_data;
                 int res = demo_engine_data_unpack(&engine_data, message.data, message.data_length_code);
                 if (res == 0) {
-                    ESP_LOGI(TAG, "EngineData -> RPM: %f, Temp: %f", 
-                                  demo_engine_data_rpm_decode(engine_data.rpm),
-                                  demo_engine_data_temperature_decode(engine_data.temperature));
+                    dbc_engine_data_event_t evt_payload = {
+                        .rpm = demo_engine_data_rpm_decode(engine_data.rpm),
+                        .temperature = demo_engine_data_temperature_decode(engine_data.temperature)
+                    };
+                    esp_event_post(DBC_EVENT_BASE, DBC_EVENT_ENGINE_DATA_RX, &evt_payload, sizeof(evt_payload), portMAX_DELAY);
                 }
             } else if (message.identifier == DEMO_STATUS_INFO_FRAME_ID) {
                 struct demo_status_info_t status_info;
                 if (demo_status_info_unpack(&status_info, message.data, message.data_length_code) == 0) {
-                    ESP_LOGI(TAG, "StatusInfo -> ErrorStatus: %f", demo_status_info_error_status_decode(status_info.error_status));
+                    dbc_status_info_event_t evt_payload = {
+                        .error_status = demo_status_info_error_status_decode(status_info.error_status)
+                    };
+                    esp_event_post(DBC_EVENT_BASE, DBC_EVENT_STATUS_INFO_RX, &evt_payload, sizeof(evt_payload), portMAX_DELAY);
                 }
             }
         }
