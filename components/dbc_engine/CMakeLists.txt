@@ -1,7 +1,7 @@
 idf_component_register(SRCS "dbc_tasks.c" "demo.c"
                     INCLUDE_DIRS "include"
                     PRIV_INCLUDE_DIRS "."
-                    REQUIRES freertos twai_driver log driver)
+                    REQUIRES freertos twai_driver log driver esp_event)
 
 # Add custom command to generate C code from DBC using cantools
 add_custom_command(
